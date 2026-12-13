@@ -172,6 +172,9 @@
                     <li class="nav-item">
                         <a class="nav-link {% if 'contact' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'contacts' %}">Contacts</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'admin' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'admin' %}">Admin</a>
+                    </li>
                 </ul>
             </div>
         </div>

@@ -1,69 +1,19 @@
-from django.shortcuts import render
-from entities.Employee import *
+from datetime import date
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.dateparse import parse_date
+from .models import ContactMessage, Department, Employee, NewsArticle, OfficeBranch
 def home(request, _=None):
     return render(request, "home.html")
 
 def news(request, _=None):
-    return render(request, "news.html")
+    db_news = NewsArticle.objects.order_by("-published_at", "id")
+    return render(request, "news.html", {"db_news": db_news})
 
-
-RAW_EMPLOYEES = [
-    ("Jon Snow", "Chief Executive Officer", "Leads global strategy, crisis resilience, and cross-division alignment across all engineering regions.", "exec"),
-    ("Daenerys Targaryen", "Chairwoman & Co-CEO", "Drives aggressive market expansion, global infrastructure scaling, and flagship platform launches.", "exec"),
-    ("Tyrion Lannister", "Chief Operating Officer", "Architects operational diplomacy, enterprise partnerships, and resource allocation under tight deadlines.", "exec"),
-    ("Tywin Lannister", "Chief Financial Officer", "Oversees capital discipline, long-term M&A strategy, and corporate governance.", "exec"),
-    ("Cersei Lannister", "VP of Corporate Strategy", "Directs competitive positioning, executive board relations, and high-stakes enterprise negotiations.", "exec"),
-    ("Jaime Lannister", "Chief Security Officer", "Commands physical and perimeter security operations, executive protection, and rapid incident response.", "exec"),
-    ("Eddard Stark", "Chief Ethics & Governance Officer", "Enforces strict compliance standards, internal accountability, and zero-compromise audit integrity.", "exec"),
-    ("Samwell Tarly", "Chief Technology & Research Officer", "Heads R&D knowledge bases, archival data systems, and technical documentation standards.", "exec"),
-    ("Barristan Selmy", "VP of Infrastructure Defense", "Mentors senior security engineers and maintains veteran operational reliability across core clusters.", "exec"),
-    ("Sandor Clegane", "Director of Site Reliability", "Eliminates production bottlenecks and keeps mission-critical servers alive under extreme load.", "exec"),
-    ("Varys", "VP of Threat Intelligence", "Manages global telemetry networks, early-warning risk detection, and external market intelligence.", "exec"),
-    ("Petyr Baelish", "VP of Business Development", "Structures complex commercial deals, strategic alliances, and high-margin revenue channels.", "exec"),
-    ("Arya Stark", "VP of Penetration Testing", "Leads red-team offensive security audits and zero-day vulnerability hunting across internal APIs.", "exec"),
-    ("Sansa Stark", "VP of Regional Operations", "Oversees regional office logistics, supply chain continuity, and stakeholder coordination.", "exec"),
-    ("Jorah Mormont", "VP of Global Delivery", "Coordinates international client deployments and cross-border engineering field teams.", "exec"),
-    ("Davos Seaworth", "Director of Strategic Analytics", "Provides pragmatic operational forecasting, logistics routing, and candid executive advisory.", "exec"),
-    ("Brienne of Tarth", "Director of Field Engineering", "Ensures SLA commitments are fulfilled to the letter across high-priority enterprise accounts.", "exec"),
-    ("Stannis Baratheon", "Director of Compliance & Risk", "Enforces strict regulatory adherence, release checklists, and zero-tolerance policy audits.", "exec"),
-
-    ("Walter White", "Principal Systems Chemist & Architect", "Designs ultra-pure, 99.1% deterministic data processing pipelines and core algorithms.", "division"),
-    ("Saul Goodman", "General Counsel", "Handles creative contract structuring, regulatory loopholes, and rapid dispute resolution.", "division"),
-    ("Mike Ehrmantraut", "Head of Corporate Security", "Runs background vetting, operational cleanups, and no-nonsense risk mitigation.", "division"),
-    ("Gustavo Fring", "Director of Supply Chain", "Maintains spotless distribution logistics, vendor discipline, and seamless operational cover.", "division"),
-    ("Sherlock Holmes", "Lead Root-Cause Investigator", "Solves impossible production bugs and distributed system anomalies from minimal log traces.", "division"),
-    ("John Watson", "Technical Incident Coordinator", "Documents post-mortems, coordinates emergency war rooms, and keeps diagnostics grounded.", "division"),
-    ("Thomas Shelby", "Head of Acquisitions & Expansion", "Executes high-stakes expansion plans, strategic takeovers, and long-horizon market moves.", "division"),
-    ("Gregory House", "Lead Diagnostics Architect", "Diagnoses rare multi-service failures when standard monitoring insists everything is fine.", "division"),
-    ("Elliot Alderson", "Principal Cybersecurity Engineer", "Hardens kernel security, audits encryption layers, and monitors network intrusion vectors.", "division"),
-    ("Sheldon Cooper", "Senior Distributed Systems Theorist", "Optimizes theoretical throughput, formal specifications, and strict engineering protocols.", "division"),
-    ("Michael Scott", "Regional Branch Manager", "Boosts team morale through unorthodox all-hands meetings and relentless client enthusiasm.", "division"),
-    ("Dwight Schrute", "Assistant to the Regional Manager", "Enforces office readiness drills, asset tracking, and maximum productivity quotas.", "division"),
-    ("Harvey Specter", "Enterprise Account Strategist", "Closes flagship enterprise contracts before competitors even schedule discovery calls.", "division"),
-    ("Mike Ross", "Principal Documentation & IP Analyst", "Retains complete recall of every API spec, patent filing, and legacy codebase commit.", "division"),
-    ("Tony Soprano", "Director of Executive Operations", "Resolves vendor bottlenecks and keeps regional waste-management infrastructure running smoothly.", "division"),
-    ("Dexter Morgan", "Senior Forensic Data Analyst", "Isolates corrupted data records and traces anomalous patterns with surgical precision.", "division"),
-    ("Geralt of Rivia", "Senior Legacy Incident Specialist", "Hunts down monstrous legacy monolith bugs that standard engineering teams refuse to touch.", "division"),
-    ("Yennefer of Vengerberg", "Principal AI & Magic-Systems Engineer", "Builds high-output inference pipelines and transforms raw compute into production capabilities.", "division"),
-    ("Din Djarin", "Lead Edge Deployment Specialist", "Delivers mission-critical hardware nodes to remote environments with zero deviation from protocol.", "division"),
-    ("Tony Stark", "Senior Systems & Hardware Engineer", "Prototypes custom silicon accelerators, autonomous defense tooling, and next-gen UIs.", "division"),
-    ("Billy Butcher", "Director of Counter-Threat Ops", "Audits over-privileged internal services and keeps rogue subsystems in check.", "division"),
-    ("Chandler Bing", "Principal Quantitative Analyst", "Manages statistical reconfiguration and data-driven business metrics across quarterly reports.", "division"),
-    ("Logan Roy", "Head of Media & Board Relations", "Steers high-level media conglomerates, investor narratives, and decisive executive pivots.", "division"),
-    ("Fox Mulder", "Lead Data Telemetry Investigator", "Investigates unexplained network traffic spikes and edge-case anomalies hidden in deep logs.", "division"),
-    ("Dana Scully", "Principal Validation & QA Lead", "Applies rigorous scientific verification and reproducible benchmarking to every release.", "division"),
-    ("Jesse Pinkman", "Senior Full-Stack Engineer", "Scales high-throughput execution pipelines and ships rapid frontend prototypes on demand.", "division"),
-    ("Kim Wexler", "Lead Product Operations Manager", "Aligns product delivery milestones, compliance reviews, and cross-functional execution.", "division"),
-    ("Joel Miller", "Director of Field Resilience", "Maintains critical infrastructure under harsh conditions and leads disaster-recovery migrations.", "division"),
-    ("Wednesday Addams", "Senior Frontend & Product Designer", "Crafts dark-mode user interfaces, sharp typography, and zero-fluff user experiences.", "division"),
-    ("Ted Lasso", "VP of People & Team Culture", "Builds high-trust engineering teams, onboarding mentorship, and resilient team morale.", "division"),
-    ("Eleven", "Principal Anomaly & Chaos Engineer", "Stress-tests cross-dimension network boundaries and isolates catastrophic memory leaks.", "division"),
-    ("Ragnar Lothbrok", "Director of Global Expansion", "Pioneers uncharted cloud regions and leads high-velocity engineering expeditions.", "division"),
-]
 def management(request, _=None):
-    employees = [Employee(*item) for item in RAW_EMPLOYEES]
-    exec_team = [emp for emp in employees if emp.is_exec]
-    division_team = [emp for emp in employees if not emp.is_exec]
+    employees = list(Employee.objects.select_related("department").all())
+    exec_team = [emp for emp in employees if emp.group == "exec"]
+    division_team = [emp for emp in employees if emp.group != "exec"]
 
     context = {
         "page_meta": {
@@ -92,6 +42,129 @@ def management(request, _=None):
     }
     return render(request, "management.html", context)
 
+
+def admin(request, _=None):
+    if request.method == "POST":
+        action = request.POST.get("action")
+
+        # Departments
+        if action == "create_department":
+            Department.objects.create(
+                name=request.POST.get("name", "").strip(),
+                code=request.POST.get("code", "").strip(),
+                headcount_target=int(request.POST.get("headcount_target") or 1),
+                is_active=request.POST.get("is_active") == "on",
+            )
+            messages.success(request, "Department created.")
+
+        elif action == "update_department":
+            dept = get_object_or_404(Department, id=request.POST.get("department_id"))
+            dept.name = request.POST.get("name", "").strip()
+            dept.code = request.POST.get("code", "").strip()
+            dept.headcount_target = int(request.POST.get("headcount_target") or 1)
+            dept.is_active = request.POST.get("is_active") == "on"
+            dept.save()
+            messages.success(request, f'Department "{dept.name}" updated.')
+
+        elif action == "delete_department":
+            dept = get_object_or_404(Department, id=request.POST.get("department_id"))
+            name = dept.name
+            dept.delete()
+            messages.success(request, f'Department "{name}" deleted.')
+
+        # Employees
+        elif action == "create_employee":
+            dept_id = request.POST.get("department_id")
+            department = get_object_or_404(Department, id=dept_id) if dept_id else None
+            Employee.objects.create(
+                full_name=request.POST.get("full_name", "").strip(),
+                role=request.POST.get("role", "").strip(),
+                group=request.POST.get("group", "division"),
+                department=department,
+                bio=request.POST.get("bio", "").strip(),
+            )
+            messages.success(request, "Employee added.")
+
+        elif action == "update_employee":
+            emp = get_object_or_404(Employee, id=request.POST.get("employee_id"))
+            dept_id = request.POST.get("department_id")
+            emp.full_name = request.POST.get("full_name", "").strip()
+            emp.role = request.POST.get("role", "").strip()
+            emp.group = request.POST.get("group", "division")
+            emp.department = get_object_or_404(Department, id=dept_id) if dept_id else None
+            emp.bio = request.POST.get("bio", "").strip()
+            emp.save()
+            messages.success(request, f'Employee "{emp.full_name}" updated.')
+
+        elif action == "delete_employee":
+            emp = get_object_or_404(Employee, id=request.POST.get("employee_id"))
+            name = emp.full_name
+            emp.delete()
+            messages.success(request, f'Employee "{name}" deleted.')
+
+        # News articles
+        elif action == "create_news":
+            published_raw = request.POST.get("published_at")
+            published_val = parse_date(published_raw) if published_raw else date.today()
+            NewsArticle.objects.create(
+                title=request.POST.get("title", "").strip(),
+                category=request.POST.get("category", "").strip(),
+                published_at=published_val or date.today(),
+                pic_link=request.POST.get("image_url", "").strip(),
+                is_featured=request.POST.get("is_featured") == "on",
+                summary=request.POST.get("summary", "").strip(),
+            )
+            messages.success(request, "News article published.")
+
+        elif action == "delete_news":
+            article = get_object_or_404(NewsArticle, id=request.POST.get("news_id"))
+            title = article.title
+            article.delete()
+            messages.success(request, f'Article "{title}" deleted.')
+
+        # Office branches
+        elif action == "create_branch":
+            OfficeBranch.objects.create(
+                country_code=request.POST.get("country_code", "").strip().upper(),
+                city=request.POST.get("city", "").strip(),
+                address=request.POST.get("address", "").strip(),
+                phone=request.POST.get("phone", "").strip(),
+                is_open=request.POST.get("is_open") == "on",
+            )
+            messages.success(request, "Office branch added.")
+
+        elif action == "delete_branch":
+            branch = get_object_or_404(OfficeBranch, id=request.POST.get("branch_id"))
+            city = branch.city
+            branch.delete()
+            messages.success(request, f'Branch in "{city}" deleted.')
+
+        # Contact messages
+        elif action == "delete_message":
+            msg = get_object_or_404(ContactMessage, id=request.POST.get("message_id"))
+            msg.delete()
+            messages.success(request, "Contact message deleted.")
+
+        return redirect(request.path)
+
+    departments = Department.objects.prefetch_related("employees").order_by("id")
+    employees = Employee.objects.select_related("department").order_by("id")
+    news_list = NewsArticle.objects.order_by("-published_at", "id")
+    branches = OfficeBranch.objects.order_by("id")
+    contact_messages = ContactMessage.objects.order_by("-created_at", "id")
+
+    return render(
+        request,
+        "admin.html",
+        {
+            "departments": departments,
+            "employees": employees,
+            "news_list": news_list,
+            "branches": branches,
+            "contact_messages": contact_messages,
+        },
+    )
+
 def about(request, _=None):
     return render(request, "about.html")
 
@@ -110,4 +183,4 @@ def contacts_au(request, _=None):
 
 
 def error_404_view(request, exception):
-    return render(request, '404.html')
+    return render(request, "404.html")

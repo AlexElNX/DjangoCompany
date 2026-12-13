@@ -29,6 +29,18 @@ class Employee(models.Model):
         related_name="employees",
     )
 
+    @property
+    def name(self):
+        return self.full_name
+
+    @property
+    def description(self):
+        return self.bio
+
+    @property
+    def is_exec(self):
+        return self.group == "exec"
+
     def __str__(self) -> str:
         return f"{self.full_name} — {self.role}"
 
@@ -38,6 +50,7 @@ class NewsArticle(models.Model):
     category = models.CharField(max_length=50)
     summary = models.TextField()
     published_at = models.DateField()
+    pic_link = models.URLField(blank=True, default='')
     is_featured = models.BooleanField(default=False)
 
     def __str__(self) -> str:
