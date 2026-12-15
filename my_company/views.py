@@ -1,6 +1,7 @@
 from datetime import date
 from functools import wraps
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.dateparse import parse_date
 from .models import ContactMessage, Department, Employee, NewsArticle, OfficeBranch
@@ -107,7 +108,9 @@ def home(request, _=None):
 @auth_required
 def news(request, _=None):
     db_news = NewsArticle.objects.order_by("-published_at", "id")
-    return render(request, "news.html", {"db_news": db_news})
+    paginator = Paginator(db_news, 10)
+    page_obj = paginator.get_page(request.GET.get("page", 1))
+    return render(request, "news.html", {"page_obj": page_obj, "db_news": db_news})
 
 @auth_required
 def management(request, _=None):

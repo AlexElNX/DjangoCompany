@@ -14,7 +14,7 @@
 
         .news-thumb-wrap {
             position: relative;
-            height: 550px;
+            height: 600px;
             overflow: hidden;
             border-bottom: 1px solid rgba(251, 113, 133, 0.2);
             background: #0d1017;
@@ -38,9 +38,32 @@
             flex: 1 1 auto;
             padding: 1.35rem;
         }
+
+        .pagination .page-link {
+            background-color: #131722;
+            border-color: rgba(255, 255, 255, 0.08);
+            color: #f3f4f6;
+        }
+
+        .pagination .page-link:hover {
+            background-color: #191f2e;
+            border-color: #e11d48;
+            color: #ffffff;
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: #e11d48;
+            border-color: #e11d48;
+            color: #ffffff;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            background-color: #0e1118;
+            border-color: rgba(255, 255, 255, 0.05);
+            color: #6b7280;
+        }
     </style>
 
-    {% with total_count=db_news|length|add:10 %}
     <div class="mb-4">
         <div class="section-kicker mb-1">Feed</div>
         <h1 class="h2 fw-bold">Tech, Gaming, Cinema & Series News</h1>
@@ -49,7 +72,7 @@
     </div>
 
     <div class="d-flex flex-wrap gap-2 mb-4" id="news-subnav">
-        <button type="button" class="btn btn-sm btn-ruby" data-filter="all" id="btn-all-news">All ({{ total_count }})</button>
+        <button type="button" class="btn btn-sm btn-ruby" data-filter="all" id="btn-all-news">All ({{ page_obj.paginator.count }})</button>
         <button type="button" class="btn btn-sm btn-outline-ruby" data-filter="Gaming">Gaming</button>
         <button type="button" class="btn btn-sm btn-outline-ruby" data-filter="Series">Series</button>
         <button type="button" class="btn btn-sm btn-outline-ruby" data-filter="Cinema">Cinema</button>
@@ -60,10 +83,9 @@
             {% endif %}
         {% endfor %}
     </div>
-    {% endwith %}
 
     <div class="row g-4" id="news-grid">
-        {% for item in db_news %}
+        {% for item in page_obj %}
         <div class="col-md-6 col-lg-4 news-item" data-category="{{ item.category }}">
             <article class="ruby-card news-card h-100">
                 <div class="news-thumb-wrap">
@@ -80,8 +102,50 @@
                 </div>
             </article>
         </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="ruby-card p-4 text-center text-secondary">No news articles yet.</div>
+        </div>
         {% endfor %}
     </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="mt-5" aria-label="News pagination">
+        <ul class="pagination justify-content-center flex-wrap gap-1">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1">&laquo; First</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Prev</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">&laquo; First</span></li>
+                <li class="page-item disabled"><span class="page-link">Prev</span></li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% else %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Next</span></li>
+                <li class="page-item disabled"><span class="page-link">Last &raquo;</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
 
     <script>
         document.querySelectorAll('#news-subnav button').forEach((btn) => {
@@ -101,4 +165,4 @@
             });
         });
     </script>
-{% endblock %}
+{% endblock %}[cite: 4]
