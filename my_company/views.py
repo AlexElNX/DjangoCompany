@@ -1,15 +1,115 @@
 from datetime import date
+from functools import wraps
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.dateparse import parse_date
 from .models import ContactMessage, Department, Employee, NewsArticle, OfficeBranch
+
+USERS_STORE = {
+    "admin": {
+        "login": "admin",
+        "email": "admin@vanguard.local",
+        "password": "admin123",
+    }
+}
+
+def auth_required(view_func):
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        if not request.session.get("user_login"):
+            return redirect("login")
+        return view_func(request, *args, **kwargs)
+    return _wrapped
+
+
+def admin_required(view_func):
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        if not request.session.get("user_login"):
+            return redirect("login")
+        if not request.session.get("is_admin"):
+            return redirect("home")
+        return view_func(request, *args, **kwargs)
+    return _wrapped
+
+
+def register_view(request):
+    if request.session.get("user_login"):
+        return redirect("home")
+
+    error = None
+    login_val = ""
+    email_val = ""
+
+    if request.method == "POST":
+        login_val = request.POST.get("login", "").strip()
+        email_val = request.POST.get("email", "").strip()
+        password = request.POST.get("password", "")
+        confirm_password = request.POST.get("confirm_password", "")
+
+        if not login_val or not email_val or not password:
+            error = "Please fill in all required fields."
+        elif password != confirm_password:
+            error = "Passwords do not match."
+        elif login_val in USERS_STORE:
+            error = "This login is already taken."
+        else:
+            USERS_STORE[login_val] = {
+                "login": login_val,
+                "email": email_val,
+                "password": password,
+            }
+            request.session["user_login"] = login_val
+            request.session["is_admin"] = (login_val == "admin" and password == "admin123")
+            return redirect("home")
+
+    return render(request, "register.html", {
+        "error": error,
+        "login": login_val,
+        "email": email_val,
+    })
+
+
+def login_view(request):
+    if request.session.get("user_login"):
+        return redirect("home")
+
+    error = None
+    login_val = ""
+
+    if request.method == "POST":
+        login_val = request.POST.get("login", "").strip()
+        password = request.POST.get("password", "")
+
+        user = USERS_STORE.get(login_val)
+        if not user or user["password"] != password:
+            error = "Invalid login or password."
+        else:
+            request.session["user_login"] = user["login"]
+            request.session["is_admin"] = (login_val == "admin" and password == "admin123")
+            return redirect("home")
+
+    return render(request, "login.html", {
+        "error": error,
+        "login": login_val,
+    })
+
+
+def logout_view(request):
+    request.session.flush()
+    return redirect("login")
+
+
+@auth_required
 def home(request, _=None):
     return render(request, "home.html")
 
+@auth_required
 def news(request, _=None):
     db_news = NewsArticle.objects.order_by("-published_at", "id")
     return render(request, "news.html", {"db_news": db_news})
 
+@auth_required
 def management(request, _=None):
     employees = list(Employee.objects.select_related("department").all())
     exec_team = [emp for emp in employees if emp.group == "exec"]
@@ -43,6 +143,7 @@ def management(request, _=None):
     return render(request, "management.html", context)
 
 
+@admin_required
 def admin(request, _=None):
     if request.method == "POST":
         action = request.POST.get("action")
@@ -165,22 +266,28 @@ def admin(request, _=None):
         },
     )
 
+@auth_required
 def about(request, _=None):
     return render(request, "about.html")
 
+@auth_required
 def contacts(request, _=None):
     return render(request, "contacts.html")
 
 
+@auth_required
 def contacts_us(request, _=None):
     return render(request, "contacts.html", {"country": "United States"})
 
+@auth_required
 def contacts_ca(request, _=None):
     return render(request, "contacts.html", {"country": "Canada"})
 
+@auth_required
 def contacts_au(request, _=None):
     return render(request, "contacts.html", {"country": "Australia"})
 
 
+@auth_required
 def error_404_view(request, exception):
     return render(request, "404.html")

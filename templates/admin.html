@@ -459,28 +459,44 @@
         <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
             <span class="navbar-toggler-icon"></span>
         </button>
-        <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav ms-auto gap-lg-2">
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if 'news' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'news' %}">News</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if 'mgmt' in request.resolver_match.url_name or 'management' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'management' %}">Management</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if 'about' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'about' %}">About</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if 'contact' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'contacts' %}">Contacts</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if 'admin' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'admin' %}">Admin</a>
-                </li>
-            </ul>
-        </div>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'news' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'news' %}">News</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'mgmt' in request.resolver_match.url_name or 'management' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'management' %}">Management</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'about' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'about' %}">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'contact' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'contacts' %}">Contacts</a>
+                    </li>
+
+                    {% if request.session.is_admin %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'admin' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'admin' %}">Admin</a>
+                    </li>
+                    {% endif %}
+
+                    {% if request.session.user_login %}
+                    <li class="nav-item ms-lg-3">
+                        <span class="badge rounded-pill px-3 py-2" style="background: rgba(225, 29, 72, 0.14); border: 1px solid rgba(225, 29, 72, 0.35); color: #fda4af; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">
+                            Hello, {{ request.session.user_login }}!
+                        </span>
+                    </li>
+                    <li class="nav-item ms-lg-1">
+                        <a href="{% url 'logout' %}" class="btn btn-sm" style="background: #e11d48; color: #fff; font-weight: 600;">
+                            Log out
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
     </div>
 </nav>
 
