@@ -1,11 +1,20 @@
-from django.urls import path
-from . import views
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+from . import api_views, views
 
+router = DefaultRouter()
+
+router.register(r'departments', api_views.DepartmentViewSet, basename='api-department')
+router.register(r'employees', api_views.EmployeeViewSet, basename='api-employees')
+router.register(r'news', api_views.NewsArticleViewSet, basename='api-news')
+router.register(r'branches', api_views.OfficeBranchViewSet, basename='api-branches')
+router.register(r'messages', api_views.ContactMessageViewSet, basename='api-messages')
 urlpatterns = [
+    path('api/v1/', include(router.urls)),
     path('', views.home, name='home'),
-    path("login/", views.login_view, name="login"),
-    path("register/", views.register_view, name="register"),
-    path("logout/", views.logout_view, name="logout"),
+    path('login/', views.login_view, name='login'),
+    path('register/', views.register_view, name='register'),
+    path('logout/', views.logout_view, name='logout'),
     path('admin/', views.admin, name='admin'),
     path('news/', views.news, name='news'),
     path('management/', views.management, name='management'),
