@@ -56,6 +56,9 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 10,
 }
 
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
 ROOT_URLCONF = 'my_company.urls'
 
 TEMPLATES = [

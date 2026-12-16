@@ -210,11 +210,17 @@ def admin(request, _=None):
         elif action == "create_news":
             published_raw = request.POST.get("published_at")
             published_val = parse_date(published_raw) if published_raw else date.today()
+            source_mode = request.POST.get("photo_source", "url")
+
+            pic_link = request.POST.get("image_url", "").strip() if source_mode == "url" else ""
+            uploaded_image = request.FILES.get("image_file") if source_mode == "file" else None
+
             NewsArticle.objects.create(
                 title=request.POST.get("title", "").strip(),
                 category=request.POST.get("category", "").strip(),
                 published_at=published_val or date.today(),
-                pic_link=request.POST.get("image_url", "").strip(),
+                pic_link=pic_link or "",
+                image=uploaded_image,
                 is_featured=request.POST.get("is_featured") == "on",
                 summary=request.POST.get("summary", "").strip(),
             )

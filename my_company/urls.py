@@ -1,4 +1,6 @@
-from django.urls import include, path
+from django.conf import settings
+from django.urls import include, path, re_path
+from django.views.static import serve
 from rest_framework.routers import DefaultRouter
 from . import api_views, views
 
@@ -11,6 +13,7 @@ router.register(r'branches', api_views.OfficeBranchViewSet, basename='api-branch
 router.register(r'messages', api_views.ContactMessageViewSet, basename='api-messages')
 urlpatterns = [
     path('api/v1/', include(router.urls)),
+    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
     path('', views.home, name='home'),
     path('login/', views.login_view, name='login'),
     path('register/', views.register_view, name='register'),

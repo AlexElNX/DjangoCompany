@@ -72,79 +72,83 @@
     </div>
 
     <div class="d-flex flex-wrap gap-2 mb-4" id="news-subnav">
-        <button type="button" class="btn btn-sm btn-ruby" data-filter="all" id="btn-all-news">All ({{ page_obj.paginator.count }})</button>
+        <button type="button" class="btn btn-sm btn-ruby" data-filter="all" id="btn-all-news">All
+            ({{ page_obj.paginator.count }})
+        </button>
         <button type="button" class="btn btn-sm btn-outline-ruby" data-filter="Gaming">Gaming</button>
         <button type="button" class="btn btn-sm btn-outline-ruby" data-filter="Series">Series</button>
         <button type="button" class="btn btn-sm btn-outline-ruby" data-filter="Cinema">Cinema</button>
         <button type="button" class="btn btn-sm btn-outline-ruby" data-filter="IT & AI">IT & AI</button>
         {% for item in db_news %}
             {% if item.category != "Gaming" and item.category != "Series" and item.category != "Cinema" and item.category != "IT & AI" %}
-                <button type="button" class="btn btn-sm btn-outline-ruby" data-filter="{{ item.category }}">{{ item.category }}</button>
+                <button type="button" class="btn btn-sm btn-outline-ruby"
+                        data-filter="{{ item.category }}">{{ item.category }}</button>
             {% endif %}
         {% endfor %}
     </div>
 
     <div class="row g-4" id="news-grid">
         {% for item in page_obj %}
-        <div class="col-md-6 col-lg-4 news-item" data-category="{{ item.category }}">
-            <article class="ruby-card news-card h-100">
-                <div class="news-thumb-wrap">
-                    <img src="{{ item.pic_link|default:'https://assets.lovable.dev/content/news/covers/claudeopus4.7.png' }}"
-                         alt="{{ item.title }}" class="news-thumb">
-                </div>
-                <div class="news-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="badge badge-ruby">{{ item.category }}</span>
-                        <span class="text-secondary small">{{ item.published_at|date:"M d, Y" }}</span>
+            <div class="col-md-6 col-lg-4 news-item" data-category="{{ item.category }}">
+                <article class="ruby-card news-card h-100">
+                    <div class="news-thumb-wrap">
+                        <img src="
+                                {% if item.image %}{{ item.image.url }}{% elif item.pic_link %}{{ item.pic_link }}{% else %}https://assets.lovable.dev/content/news/covers/claudeopus4.7.png{% endif %}"
+                             alt="{{ item.title }}" class="news-thumb">
                     </div>
-                    <h2 class="h5 fw-semibold mb-2">{{ item.title }}</h2>
-                    <p class="text-secondary small mb-0">{{ item.summary }}</p>
-                </div>
-            </article>
-        </div>
+                    <div class="news-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge badge-ruby">{{ item.category }}</span>
+                            <span class="text-secondary small">{{ item.published_at|date:"M d, Y" }}</span>
+                        </div>
+                        <h2 class="h5 fw-semibold mb-2">{{ item.title }}</h2>
+                        <p class="text-secondary small mb-0">{{ item.summary }}</p>
+                    </div>
+                </article>
+            </div>
         {% empty %}
-        <div class="col-12">
-            <div class="ruby-card p-4 text-center text-secondary">No news articles yet.</div>
-        </div>
+            <div class="col-12">
+                <div class="ruby-card p-4 text-center text-secondary">No news articles yet.</div>
+            </div>
         {% endfor %}
     </div>
 
     {% if page_obj.paginator.num_pages > 1 %}
-    <nav class="mt-5" aria-label="News pagination">
-        <ul class="pagination justify-content-center flex-wrap gap-1">
-            {% if page_obj.has_previous %}
-                <li class="page-item">
-                    <a class="page-link" href="?page=1">&laquo; First</a>
-                </li>
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Prev</a>
-                </li>
-            {% else %}
-                <li class="page-item disabled"><span class="page-link">&laquo; First</span></li>
-                <li class="page-item disabled"><span class="page-link">Prev</span></li>
-            {% endif %}
-
-            {% for num in page_obj.paginator.page_range %}
-                {% if page_obj.number == num %}
-                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+        <nav class="mt-5" aria-label="News pagination">
+            <ul class="pagination justify-content-center flex-wrap gap-1">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">&laquo; First</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Prev</a>
+                    </li>
                 {% else %}
-                    <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                    <li class="page-item disabled"><span class="page-link">&laquo; First</span></li>
+                    <li class="page-item disabled"><span class="page-link">Prev</span></li>
                 {% endif %}
-            {% endfor %}
 
-            {% if page_obj.has_next %}
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
-                </li>
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
-                </li>
-            {% else %}
-                <li class="page-item disabled"><span class="page-link">Next</span></li>
-                <li class="page-item disabled"><span class="page-link">Last &raquo;</span></li>
-            {% endif %}
-        </ul>
-    </nav>
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% else %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                    <li class="page-item disabled"><span class="page-link">Last &raquo;</span></li>
+                {% endif %}
+            </ul>
+        </nav>
     {% endif %}
 
     <script>

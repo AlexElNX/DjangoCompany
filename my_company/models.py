@@ -51,6 +51,7 @@ class NewsArticle(models.Model):
     summary = models.TextField()
     published_at = models.DateField()
     pic_link = models.URLField(blank=True, default='')
+    image = models.ImageField(upload_to="news/", blank=True, null=True)
     is_featured = models.BooleanField(default=False)
 
     def __str__(self) -> str:
