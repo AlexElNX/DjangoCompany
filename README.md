@@ -15,7 +15,10 @@ A web application built with **Django** and **SQLite** featuring user authentica
 ![News Page](screenshots/4.png)
 ![News Page](screenshots/5.png)
 ![News Page](screenshots/6.png)
-
+![Admin Page](screenshots/7.png)
+![Admin Page](screenshots/8.png)
+![Admin Page](screenshots/9.png)
+![Admin Page](screenshots/10.png)
 ---
 
 ## Tech Stack
